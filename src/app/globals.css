@@ -1477,19 +1477,38 @@ main,
   right: 4%;
   width: 14rem;
   height: 14rem;
-  opacity: 0.22;
+  opacity: 0;
+  transform: scale(0.92);
   color: var(--accent);
   pointer-events: none;
-  transition: color 0.35s var(--ease), opacity 0.35s var(--ease);
+  transition: opacity 0.85s var(--ease), transform 0.85s var(--ease),
+    color 0.35s var(--ease);
 }
 
-html[data-theme="dark"] .seasonal-sky-motif {
-  opacity: 0.26;
+.seasonal-atmosphere--settled .seasonal-sky-motif {
+  opacity: 0.24;
+  transform: scale(1);
+}
+
+html[data-theme="dark"] .seasonal-atmosphere--settled .seasonal-sky-motif {
+  opacity: 0.3;
+}
+
+.seasonal-sky-motif svg {
+  width: 100%;
+  height: 100%;
+  display: block;
 }
 
 .seasonal-layer {
   position: absolute;
   inset: 0;
+  opacity: 0;
+  transition: opacity 0.85s var(--ease);
+}
+
+.seasonal-atmosphere--settled .seasonal-layer {
+  opacity: 1;
 }
 
 .season-flake {
@@ -1620,35 +1639,54 @@ html[data-theme="dark"] .seasonal-sky-motif {
   animation-fill-mode: forwards;
 }
 
+.burst-snow-crystal svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.burst-sun-anchor {
+  position: absolute;
+  top: 4.5rem;
+  right: 4%;
+  width: 14rem;
+  height: 14rem;
+  pointer-events: none;
+}
+
 .burst-sunburst {
   position: absolute;
-  top: -14rem;
-  right: -10rem;
-  width: 38rem;
-  height: 38rem;
+  top: 50%;
+  left: 50%;
+  width: 34rem;
+  height: 34rem;
+  margin-top: -17rem;
+  margin-left: -17rem;
   border-radius: 50%;
   background: repeating-conic-gradient(
     from 0deg,
-    oklch(0.82 0.16 75 / 0.24) 0deg 10deg,
+    oklch(0.82 0.16 75 / 0.26) 0deg 10deg,
     transparent 10deg 26deg
   );
-  mask-image: radial-gradient(circle, black 10%, transparent 68%);
-  -webkit-mask-image: radial-gradient(circle, black 10%, transparent 68%);
+  mask-image: radial-gradient(circle, black 12%, transparent 68%);
+  -webkit-mask-image: radial-gradient(circle, black 12%, transparent 68%);
   opacity: 0;
   animation: burst-sun-spin 2s var(--ease) forwards;
 }
 
 .burst-sun-core {
   position: absolute;
-  top: -5rem;
-  right: -3rem;
-  width: 16rem;
-  height: 16rem;
+  top: 50%;
+  left: 50%;
+  width: 18rem;
+  height: 18rem;
+  margin-top: -9rem;
+  margin-left: -9rem;
   border-radius: 50%;
   background: radial-gradient(
     circle,
-    oklch(0.9 0.16 82 / 0.45),
-    oklch(0.82 0.15 72 / 0.14) 55%,
+    oklch(0.9 0.16 82 / 0.48),
+    oklch(0.82 0.15 72 / 0.16) 55%,
     transparent 75%
   );
   opacity: 0;

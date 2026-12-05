@@ -43,16 +43,16 @@ const SUN_MOTES = [
 ];
 
 const BURST_CRYSTALS = [
-  { x: 8, y: 12, size: 28, delay: 0, dur: 1.8, dx: 28, dy: 160, rot: 95 },
-  { x: 18, y: 24, size: 20, delay: 0.08, dur: 1.65, dx: -22, dy: 145, rot: -110 },
-  { x: 29, y: 8, size: 34, delay: 0.04, dur: 1.95, dx: 36, dy: 180, rot: 130 },
-  { x: 42, y: 18, size: 22, delay: 0.14, dur: 1.7, dx: -18, dy: 155, rot: -85 },
-  { x: 55, y: 10, size: 30, delay: 0.06, dur: 1.85, dx: 24, dy: 175, rot: 120 },
-  { x: 67, y: 22, size: 24, delay: 0.12, dur: 1.75, dx: -26, dy: 160, rot: -95 },
-  { x: 78, y: 14, size: 36, delay: 0.02, dur: 1.9, dx: 30, dy: 185, rot: 140 },
-  { x: 89, y: 20, size: 22, delay: 0.16, dur: 1.65, dx: -20, dy: 150, rot: -100 },
-  { x: 35, y: 38, size: 18, delay: 0.2, dur: 1.6, dx: 16, dy: 135, rot: 80 },
-  { x: 72, y: 40, size: 20, delay: 0.18, dur: 1.65, dx: -14, dy: 140, rot: -90 },
+  { x: 8, y: 12, size: 30, delay: 0, dur: 1.85, dx: 28, dy: 160, rot: 95 },
+  { x: 18, y: 24, size: 22, delay: 0.08, dur: 1.7, dx: -22, dy: 145, rot: -110 },
+  { x: 29, y: 8, size: 36, delay: 0.04, dur: 1.95, dx: 36, dy: 180, rot: 130 },
+  { x: 42, y: 18, size: 24, delay: 0.14, dur: 1.75, dx: -18, dy: 155, rot: -85 },
+  { x: 55, y: 10, size: 32, delay: 0.06, dur: 1.85, dx: 24, dy: 175, rot: 120 },
+  { x: 67, y: 22, size: 26, delay: 0.12, dur: 1.75, dx: -26, dy: 160, rot: -95 },
+  { x: 78, y: 14, size: 38, delay: 0.02, dur: 1.9, dx: 30, dy: 185, rot: 140 },
+  { x: 89, y: 20, size: 24, delay: 0.16, dur: 1.7, dx: -20, dy: 150, rot: -100 },
+  { x: 35, y: 38, size: 20, delay: 0.2, dur: 1.65, dx: 16, dy: 135, rot: 80 },
+  { x: 72, y: 40, size: 22, delay: 0.18, dur: 1.65, dx: -14, dy: 140, rot: -90 },
 ];
 
 const BURST_SPARKLES = [
@@ -91,46 +91,104 @@ const BURST_RIPPLES = [
   { x: 64, y: 68, size: 112, delay: 0.42 },
 ];
 
+const SNOWFLAKE_ARMS = [0, 60, 120, 180, 240, 300];
+
+function WinterSnowflakeSvg({ outlined = true }: { outlined?: boolean }) {
+  return (
+    <svg viewBox="0 0 120 120" fill="none">
+      {outlined && (
+        <g
+          stroke="var(--ink)"
+          strokeOpacity="0.45"
+          strokeWidth="7.5"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        >
+          <polygon points="60,48 70.4,54 70.4,66 60,72 49.6,66 49.6,54" />
+          {SNOWFLAKE_ARMS.map((deg) => (
+            <g key={deg} transform={`rotate(${deg} 60 60)`}>
+              <path d="M60 48V11M46.5 23 60 35.5 73.5 23M51.5 14 60 22.5 68.5 14" />
+            </g>
+          ))}
+        </g>
+      )}
+      <g
+        stroke="currentColor"
+        strokeWidth={outlined ? "3.6" : "6.5"}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      >
+        <polygon points="60,48 70.4,54 70.4,66 60,72 49.6,66 49.6,54" />
+        {SNOWFLAKE_ARMS.map((deg) => (
+          <g key={deg} transform={`rotate(${deg} 60 60)`}>
+            <path d="M60 48V11M46.5 23 60 35.5 73.5 23M51.5 14 60 22.5 68.5 14" />
+          </g>
+        ))}
+      </g>
+    </svg>
+  );
+}
+
 export default function SeasonalAtmosphere() {
   const [season, setSeason] = useState<Season | null>(null);
+  const [settled, setSettled] = useState(false);
   const [burst, setBurst] = useState<{
     id: number;
     season: Season;
     mode: ColorMode;
   } | null>(null);
-  const prevRef = useRef<{ season: Season; mode: ColorMode } | null>(null);
-  const timerRef = useRef<number | null>(null);
+  const settleTimerRef = useRef<number | null>(null);
+  const cleanupTimerRef = useRef<number | null>(null);
 
   useEffect(() => {
+    const triggerTransition = (nextSeason: Season, nextMode: ColorMode) => {
+      if (settleTimerRef.current !== null) {
+        window.clearTimeout(settleTimerRef.current);
+      }
+      if (cleanupTimerRef.current !== null) {
+        window.clearTimeout(cleanupTimerRef.current);
+      }
+
+      const reduced =
+        typeof window.matchMedia === "function" &&
+        window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+      if (reduced) {
+        setBurst(null);
+        setSettled(true);
+        return;
+      }
+
+      const id = Date.now() + Math.random();
+      setSettled(false);
+      setBurst({ id, season: nextSeason, mode: nextMode });
+
+      // Smoothly reveal the steady sky motif & ambient particles as the one-shot burst fades out.
+      settleTimerRef.current = window.setTimeout(() => {
+        setSettled(true);
+      }, 1350);
+
+      cleanupTimerRef.current = window.setTimeout(() => {
+        setBurst((curr) => (curr && curr.id === id ? null : curr));
+      }, 2150);
+    };
+
     const sync = () => {
       const nextSeason = readSeason();
       const nextMode = readMode();
       setSeason(nextSeason);
-
-      if (
-        prevRef.current &&
-        (prevRef.current.season !== nextSeason ||
-          prevRef.current.mode !== nextMode)
-      ) {
-        if (timerRef.current !== null) {
-          window.clearTimeout(timerRef.current);
-        }
-        const id = Date.now();
-        setBurst({ id, season: nextSeason, mode: nextMode });
-        timerRef.current = window.setTimeout(() => {
-          setBurst((curr) => (curr && curr.id === id ? null : curr));
-        }, 2100);
-      }
-
-      prevRef.current = { season: nextSeason, mode: nextMode };
+      triggerTransition(nextSeason, nextMode);
     };
 
     sync();
     window.addEventListener("themechange", sync);
     return () => {
       window.removeEventListener("themechange", sync);
-      if (timerRef.current !== null) {
-        window.clearTimeout(timerRef.current);
+      if (settleTimerRef.current !== null) {
+        window.clearTimeout(settleTimerRef.current);
+      }
+      if (cleanupTimerRef.current !== null) {
+        window.clearTimeout(cleanupTimerRef.current);
       }
     };
   }, []);
@@ -138,24 +196,30 @@ export default function SeasonalAtmosphere() {
   if (!season) return null;
 
   return (
-    <div className="seasonal-atmosphere" data-season={season} aria-hidden="true">
+    <div
+      className={
+        settled
+          ? "seasonal-atmosphere seasonal-atmosphere--settled"
+          : "seasonal-atmosphere"
+      }
+      data-season={season}
+      aria-hidden="true"
+    >
       <div className="seasonal-glow" />
 
       <div className="seasonal-sky-motif">
-        {season === "winter" && (
-          <svg viewBox="0 0 120 120" fill="none">
-            <path
-              d="M60 12v96M18.4 36l83.2 48M101.6 36 18.4 84M49 23l11 11 11-11M49 97l11-11 11 11M22 49l13 3.5-3.5 13M98 49l-13 3.5 3.5 13M22 71l13-3.5-3.5-13M98 71l-13-3.5 3.5-13"
-              stroke="currentColor"
-              strokeWidth="2.5"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-          </svg>
-        )}
+        {season === "winter" && <WinterSnowflakeSvg outlined />}
         {season === "summer" && (
           <svg viewBox="0 0 120 120" fill="none">
-            <circle cx="60" cy="60" r="22" fill="currentColor" fillOpacity="0.28" stroke="currentColor" strokeWidth="2.5" />
+            <circle
+              cx="60"
+              cy="60"
+              r="22"
+              fill="currentColor"
+              fillOpacity="0.28"
+              stroke="currentColor"
+              strokeWidth="2.5"
+            />
             <path
               d="M60 10v14M60 96v14M10 60h14M96 60h14M24.6 24.6l9.9 9.9M85.5 85.5l9.9 9.9M95.4 24.6l-9.9 9.9M34.5 85.5l-9.9 9.9"
               stroke="currentColor"
@@ -250,11 +314,9 @@ export default function SeasonalAtmosphere() {
 
           {burst.season === "winter" &&
             BURST_CRYSTALS.map((c, i) => (
-              <svg
+              <div
                 key={i}
                 className="burst-snow-crystal"
-                viewBox="0 0 24 24"
-                fill="none"
                 style={
                   {
                     left: `${c.x}%`,
@@ -269,20 +331,16 @@ export default function SeasonalAtmosphere() {
                   } as CSSProperties
                 }
               >
-                <path
-                  d="M12 2v20M3.34 7l17.32 10M20.66 7 3.34 17M9.5 4.5 12 7l2.5-2.5M9.5 19.5 12 17l2.5 2.5M4.5 9.8l2.5.8-.7 2.5M19.5 9.8l-2.5.8.7 2.5"
-                  stroke="currentColor"
-                  strokeWidth="1.6"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-              </svg>
+                <WinterSnowflakeSvg outlined={false} />
+              </div>
             ))}
 
           {burst.season === "summer" && (
             <>
-              <div className="burst-sunburst" />
-              <div className="burst-sun-core" />
+              <div className="burst-sun-anchor">
+                <div className="burst-sunburst" />
+                <div className="burst-sun-core" />
+              </div>
               {BURST_SPARKLES.map((s, i) => (
                 <svg
                   key={i}
