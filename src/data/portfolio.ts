@@ -210,6 +210,7 @@ export const resumeProjects = [
       "Venue booking and tournament schedule management.",
     ],
     techStack: ["Android", "Java"],
+    liveUrl: "https://harshchaklaseeya.github.io/tenncricclub/",
   },
   {
     title: "SCAN-IT",
@@ -222,6 +223,20 @@ export const resumeProjects = [
       "Integrated online checkout and digital payments.",
     ],
     techStack: ["Android", "Java", "QR Scanning", "Payments"],
+    liveUrl: "https://harshchaklaseeya.github.io/scanit/",
+  },
+  {
+    title: "MultiMo",
+    subtitle: "Currently Working",
+    description:
+      "Currently Working — An AI-first platform bringing top AI models and creative tools together in a single unified workspace.",
+    highlights: [
+      "Unified access to leading text, code, and image AI models.",
+      "Streamlined workflows for prompt engineering and automation.",
+      "Built with a fast, responsive Next.js static-export architecture.",
+    ],
+    techStack: ["Next.js", "TypeScript", "AI Models", "Tailwind CSS"],
+    liveUrl: "https://harshchaklaseeya.github.io/multimo/",
   },
 ];
 

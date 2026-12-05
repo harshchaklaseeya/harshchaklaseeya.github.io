@@ -195,7 +195,15 @@ export default function Home() {
             {resumeProjects.map((project) => (
               <article className="project project--card" key={project.title}>
                 <div className="project-text">
-                  <h3 className="project-title">{project.title}</h3>
+                  <h3 className="project-title">
+                    <a
+                      href={project.liveUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      {project.title}
+                    </a>
+                  </h3>
                   <p>{project.description}</p>
                   <ul className="job-points">
                     {project.highlights.map((item) => (
@@ -207,6 +215,15 @@ export default function Home() {
                       <li key={tech}>{tech}</li>
                     ))}
                   </ul>
+                  <div className="project-links">
+                    <a
+                      href={project.liveUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      Live Page ↗
+                    </a>
+                  </div>
                 </div>
               </article>
             ))}
