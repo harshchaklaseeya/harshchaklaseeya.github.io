@@ -19,7 +19,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        run: git clone --depth 1 --branch main "https://github.com/${{ github.repository }}.git" .
 
       - name: Setup Node
         uses: actions/setup-node@v4
